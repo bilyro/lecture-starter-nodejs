@@ -1,14 +1,55 @@
 import { userRepository } from "../repositories/userRepository.js";
 
 class UserService {
-  // TODO: Implement methods to work with user
+  getUsers() {
+    return userRepository.getAll();
+  }
+
+  getUserById(id) {
+    return userRepository.getOne({ id }) || null;
+  }
 
   search(search) {
-    const item = userRepository.getOne(search);
-    if (!item) {
+    return userRepository.getOne(search) || null;
+  }
+
+  createUser(data) {
+    if (userRepository.getOne({ email: data.email })) {
+      throw new Error("User with this email already exists");
+    }
+    if (userRepository.getOne({ phone: data.phone })) {
+      throw new Error("User with this phone already exists");
+    }
+    return userRepository.create(data);
+  }
+
+  updateUser(id, data) {
+    if (!userRepository.getOne({ id })) {
       return null;
     }
-    return item;
+    if (data.email) {
+      const existing = userRepository.getOne({ email: data.email });
+      if (existing && existing.id !== id) {
+        throw new Error("User with this email already exists");
+      }
+    }
+    if (data.phone) {
+      const existing = userRepository.getOne({ phone: data.phone });
+      if (existing && existing.id !== id) {
+        throw new Error("User with this phone already exists");
+      }
+    }
+    userRepository.update(id, data);
+    return userRepository.getOne({ id });
+  }
+
+  deleteUser(id) {
+    const user = userRepository.getOne({ id });
+    if (!user) {
+      return null;
+    }
+    userRepository.delete(id);
+    return user;
   }
 }
 
